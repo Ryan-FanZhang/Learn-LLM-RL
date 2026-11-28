@@ -1,0 +1,28 @@
+[project]
+name = "agentic-rl-colab"
+version = "0.1.0"
+description = "单卡 / Colab 复现 GRPO、DAPO、GSPO、OPD、OPSD，指标记录到 Weights & Biases"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4",
+    "transformers>=4.51",
+    "peft>=0.14",
+    "datasets>=3.0",
+    "math-verify>=0.7",
+    "wandb>=0.19",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["arl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
