@@ -2,7 +2,7 @@
 
 > 目标：让"看过参考解的自己"当 teacher，蒸馏"没看过参考解的自己"。不需要更大的模型，也不需要额外显存。
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_GITHUB_NAME/agentic-rl-colab/blob/main/chapters/07-opsd/colab.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/07-opsd/colab.ipynb)
 
 ## 论文
 

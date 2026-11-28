@@ -2,7 +2,7 @@
 
 > 目标：先 SFT 出一个医疗 teacher，再用 OPD 把医疗能力蒸馏给一个新的 student；然后用两种方式把通用能力"拉回来"：分阶段锚定（SAR）和交替双教师（IDT）。
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_GITHUB_NAME/agentic-rl-colab/blob/main/chapters/06-medical-opd/colab.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/06-medical-opd/colab.ipynb)
 
 ## 论文与数据
 

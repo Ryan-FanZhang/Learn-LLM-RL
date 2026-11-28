@@ -1,4 +1,4 @@
-# Agentic-RL Colab
+# Learn-LLM-RL
 
 > 在一张 Colab GPU 上，从论文公式到可运行代码，逐章复现 LLM 强化学习与在线蒸馏的核心算法：GRPO → DAPO / GSPO → OPD → Medical OPD → OPSD。所有指标记录到 Weights & Biases。
 
@@ -10,14 +10,14 @@
 
 | 章 | 主题 | 核心论文 | 你会做什么 | Colab |
 | --- | --- | --- | --- | --- |
-| 0 | [环境配置与基础概念](chapters/00-getting-started/readme.md) | — | 配好 GPU 与 wandb，评测一次基座模型 | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_GITHUB_NAME/agentic-rl-colab/blob/main/chapters/00-getting-started/colab.ipynb) |
-| 1 | [Loss Function](chapters/01-loss-functions/readme.md) | [PPO](https://arxiv.org/abs/1707.06347) · [CISPO](https://arxiv.org/abs/2506.13585) | 画出 IS / PPO / CISPO / Clip-Higher / GSPO 的梯度形状（CPU 即可） | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_GITHUB_NAME/agentic-rl-colab/blob/main/chapters/01-loss-functions/colab.ipynb) |
-| 2 | [GRPO](chapters/02-grpo/readme.md) | [DeepSeekMath](https://arxiv.org/abs/2402.03300) | GSM8K 上跑通第一次 RL，比较三种 loss | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_GITHUB_NAME/agentic-rl-colab/blob/main/chapters/02-grpo/colab.ipynb) |
-| 3 | [DAPO](chapters/03-dapo/readme.md) | [DAPO](https://arxiv.org/abs/2503.14476) | 四项改动的 matched 对照与消融，观察动态采样的时间成本 | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_GITHUB_NAME/agentic-rl-colab/blob/main/chapters/03-dapo/colab.ipynb) |
-| 4 | [GSPO](chapters/04-gspo/readme.md) | [GSPO](https://arxiv.org/abs/2507.18071) | 序列级 ratio 与 clip，和 GRPO / DAPO 同设置对比 | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_GITHUB_NAME/agentic-rl-colab/blob/main/chapters/04-gspo/colab.ipynb) |
-| 5 | [General OPD](chapters/05-general-opd/readme.md) | [GKD](https://arxiv.org/abs/2306.13649) · [MiniLLM](https://arxiv.org/abs/2306.08543) | 0.6B student ← 1.7B/4B teacher，reverse KL 逐 token 蒸馏 | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_GITHUB_NAME/agentic-rl-colab/blob/main/chapters/05-general-opd/colab.ipynb) |
-| 6 | [Medical OPD](chapters/06-medical-opd/readme.md) | [HuatuoGPT-o1](https://arxiv.org/abs/2412.18925)（数据） · [C-Eval](https://arxiv.org/abs/2305.08322)（评测） | 医疗 SFT teacher → OPD → SAR / IDT 找回通用能力 | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_GITHUB_NAME/agentic-rl-colab/blob/main/chapters/06-medical-opd/colab.ipynb) |
-| 7 | [OPSD](chapters/07-opsd/readme.md) | [Self-Distilled Reasoner](https://arxiv.org/abs/2601.18734) | 看过参考解的 step-0 自己当 teacher | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_GITHUB_NAME/agentic-rl-colab/blob/main/chapters/07-opsd/colab.ipynb) |
+| 0 | [环境配置与基础概念](chapters/00-getting-started/readme.md) | — | 配好 GPU 与 wandb，评测一次基座模型 | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/00-getting-started/colab.ipynb) |
+| 1 | [Loss Function](chapters/01-loss-functions/readme.md) | [PPO](https://arxiv.org/abs/1707.06347) · [CISPO](https://arxiv.org/abs/2506.13585) | 画出 IS / PPO / CISPO / Clip-Higher / GSPO 的梯度形状（CPU 即可） | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/01-loss-functions/colab.ipynb) |
+| 2 | [GRPO](chapters/02-grpo/readme.md) | [DeepSeekMath](https://arxiv.org/abs/2402.03300) | GSM8K 上跑通第一次 RL，比较三种 loss | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/02-grpo/colab.ipynb) |
+| 3 | [DAPO](chapters/03-dapo/readme.md) | [DAPO](https://arxiv.org/abs/2503.14476) | 四项改动的 matched 对照与消融，观察动态采样的时间成本 | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/03-dapo/colab.ipynb) |
+| 4 | [GSPO](chapters/04-gspo/readme.md) | [GSPO](https://arxiv.org/abs/2507.18071) | 序列级 ratio 与 clip，和 GRPO / DAPO 同设置对比 | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/04-gspo/colab.ipynb) |
+| 5 | [General OPD](chapters/05-general-opd/readme.md) | [GKD](https://arxiv.org/abs/2306.13649) · [MiniLLM](https://arxiv.org/abs/2306.08543) | 0.6B student ← 1.7B/4B teacher，reverse KL 逐 token 蒸馏 | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/05-general-opd/colab.ipynb) |
+| 6 | [Medical OPD](chapters/06-medical-opd/readme.md) | [HuatuoGPT-o1](https://arxiv.org/abs/2412.18925)（数据） · [C-Eval](https://arxiv.org/abs/2305.08322)（评测） | 医疗 SFT teacher → OPD → SAR / IDT 找回通用能力 | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/06-medical-opd/colab.ipynb) |
+| 7 | [OPSD](chapters/07-opsd/readme.md) | [Self-Distilled Reasoner](https://arxiv.org/abs/2601.18734) | 看过参考解的 step-0 自己当 teacher | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/07-opsd/colab.ipynb) |
 
 ## 学习路线
 
@@ -52,7 +52,7 @@ scripts/build_notebooks.py  生成各章 colab.ipynb，并把仓库地址写进�
 **本地 GPU**：
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_NAME/agentic-rl-colab.git && cd agentic-rl-colab
+git clone https://github.com/Ryan-FanZhang/Learn-LLM-RL.git && cd Learn-LLM-RL
 pip install -e ".[dev]"
 wandb login
 python chapters/02-grpo/train.py --loss ppo --steps 30

@@ -2,7 +2,7 @@
 
 > 目标：用 group-relative advantage 训练 Qwen3-0.6B 做 GSM8K，比较 `importance_sampling / ppo / cispo`，学会在 wandb 上读 RL 曲线。
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_GITHUB_NAME/agentic-rl-colab/blob/main/chapters/02-grpo/colab.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/02-grpo/colab.ipynb)
 
 ## 论文
 
