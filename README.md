@@ -4,7 +4,7 @@
 
 > 在一张 Colab GPU 上，从论文公式到可运行代码，逐章复现 LLM 强化学习与在线蒸馏的核心算法：GRPO → DAPO / GSPO → OPD → Medical OPD → OPSD。所有指标记录到 Weights & Biases。
 
-本仓库的章节安排参考了 [datawhalechina/agentic-rl-lab](https://github.com/datawhalechina/agentic-rl-lab)。区别在于：原仓库把训练与采样交给 PyTRIO 远程训练服务；本仓库**不依赖任何付费训练 API**，用 `transformers + peft(LoRA)` 在本地单卡上完成采样、前向和反向，免费 Colab T4 就能把每一章跑通。
+本仓库**不依赖任何付费训练 API**：用 `transformers + peft(LoRA)` 在本地单卡上完成采样、前向和反向，免费 Colab T4 就能把每一章跑通。
 
 代价是模型更小（T4 上用 Qwen3-0.6B），绝对分数无法和论文比较；适合用来**看懂公式、亲手改代码、在相同设置下比较算法**。
 
@@ -87,5 +87,4 @@ ARL_SLOW=1 pytest -s           # 端到端：下载 Qwen3-0.6B，CPU 上每个�
 
 ## 致谢
 
-- 章节组织与学习路线参考 [datawhalechina/agentic-rl-lab](https://github.com/datawhalechina/agentic-rl-lab)；各算法的超参数默认值（clip 区间、DAPO / GSPO preset、Medical OPD 与 OPSD 的设置、OPSD 的 teacher 指令）与之对齐。
 - 各章引用的论文作者与数据集作者。

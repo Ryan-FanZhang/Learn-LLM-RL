@@ -4,7 +4,7 @@
 
 > Reproduce the core algorithms of LLM reinforcement learning and on-policy distillation chapter by chapter — from the paper's equations to runnable code — on a single Colab GPU: GRPO → DAPO / GSPO → OPD → Medical OPD → OPSD. Every metric is logged to Weights & Biases.
 
-The chapter layout follows [datawhalechina/agentic-rl-lab](https://github.com/datawhalechina/agentic-rl-lab). The difference: the original repo hands training and sampling to the PyTRIO remote training service, while this repo **needs no paid training API**. Sampling, forward and backward passes all run locally on one GPU with `transformers + peft (LoRA)`, so every chapter runs on a free Colab T4.
+This repo **needs no paid training API**: sampling, forward and backward passes all run locally on one GPU with `transformers + peft (LoRA)`, so every chapter runs on a free Colab T4.
 
 The trade-off is a much smaller model (Qwen3-0.6B on a T4), so absolute scores are not comparable with the papers. The repo is meant for **understanding the equations, changing the code yourself, and comparing algorithms under identical settings**.
 
@@ -87,5 +87,4 @@ ARL_SLOW=1 pytest -s           # end-to-end: downloads Qwen3-0.6B, runs 2 steps 
 
 ## Acknowledgements
 
-- Chapter structure and learning path follow [datawhalechina/agentic-rl-lab](https://github.com/datawhalechina/agentic-rl-lab); default hyperparameters (clip ranges, DAPO / GSPO presets, Medical OPD and OPSD settings, the OPSD teacher instruction) are aligned with it.
 - The authors of the papers and datasets cited in each chapter.
