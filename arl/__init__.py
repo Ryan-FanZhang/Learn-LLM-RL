@@ -5,7 +5,7 @@
     train(cfg)
 """
 
-from .config import PRESETS, Config, gpu_defaults, make_config, teacher_default
+from .config import MEDICAL_LR, PRESETS, Config, gpu_defaults, make_config, teacher_default
 from .trainer import evaluate, sft, train
 
-__all__ = ["Config", "PRESETS", "make_config", "gpu_defaults", "teacher_default", "train", "sft", "evaluate"]
+__all__ = ["Config", "PRESETS", "MEDICAL_LR", "make_config", "gpu_defaults", "teacher_default", "train", "sft", "evaluate"]

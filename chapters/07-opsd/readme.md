@@ -25,6 +25,18 @@ $$A_t=-\beta\big(\log\pi_\theta(o_t\mid q,o_{<t})-\log\pi_{\theta_0}(o_t\mid q,\
 
 teacher 固定在 step 0（而不是跟着 student 一起变）是为了防止"自己给自己打分"越训越偏。
 
+## 论文的目标函数 vs 本章的实现
+
+论文给出了两种做法，**本章（和原 agentic-rl-lab 一样）实现的是第二种简化版**：
+
+| | 全词表蒸馏（论文主实验） | 采样 token 蒸馏（本章） |
+| --- | --- | --- |
+| 每个位置比较什么 | teacher 与 student 在**整个词表**上的分布 | 只比较 student **实际采到的那个 token** 的 logprob |
+| 散度 | 广义 JSD，$\beta=0.5$（据原仓库整理，官方代码后来还加了逐点 KL clipping，防止少数风格 token 主导训练） | 单样本 reverse KL 估计：$\log\pi_S(o_t)-\log\pi_T(o_t)$ |
+| 怎么用 | 直接作为 loss 反向传播 | 取负作为逐 token advantage，套 importance sampling loss |
+| 代价 | 每个位置都要两份完整 logits | 只要两个标量，和 RL 训练循环完全一样 |
+
+第二种的好处是可以无缝接进 RL 训练框架（原仓库用的远程 API 只返回采样 token 的 logprob，所以只能这么做）；代价是每个位置只用了一个 token 的信息，信号方差更大。因此**本章的结果不能直接当作论文方法的复现**，它复现的是"特权 teacher + on-policy 逐 token 信号"这个核心机制。
 ## 一个实现上的便利
 
 用 LoRA 训练时，LoRA 的 B 矩阵初始化为 0，所以 **step-0 的策略 = 关掉 LoRA 的基座**。teacher 不需要另存一份模型：
@@ -40,7 +52,7 @@ with model.disable_adapter():          # arl/rollout.py::distill_rollout
 | --- | --- |
 | teacher 的特权 prompt | `arl/data.py::user_message(privileged=True)`、`OPSD_TEACHER_TRANSITION` |
 | self_base teacher | `arl/rollout.py::distill_rollout`（`teacher=None` 分支） |
-| preset（group_size=1、T=1.1、top_p 0.95、top_k 20、lr 1e-5） | `arl/config.py::PRESETS["opsd"]` |
+| preset（与原仓库一致：group_size=1、T=1.1、top_p 0.95、top_k 20、LoRA rank 64、lr 5e-6） | `arl/config.py::PRESETS["opsd"]` |
 
 ## 运行
 
@@ -60,8 +72,12 @@ python chapters/07-opsd/train.py --steps 30 --wandb-group distill --run-name ops
 
 1. 去掉特权：`--no-privileged-teacher`。这时 teacher 和 step-0 的 student 一模一样，`reverse_kl` 从 0 开始，看还有没有学习信号。
 2. 让 student 和 teacher 都开 thinking：`--enable-thinking`（回答会显著变长，记得调大 `--max-new-tokens`）。
+3. （进阶）向论文靠近：本仓库在本地同时拿得到 teacher 和 student 的完整 logits（原仓库的远程 API 做不到），可以在 `arl/losses.py` 里实现全词表 JSD 版本，和采样 token 版对比。
 
 ## 和原论文、原仓库的差别
 
-- 原 agentic-rl-lab：Qwen3.5-4B、batch 32、100 步、AIME25 Pass@12 评测；这里 0.6B / 1.7B、几十步、MATH-500 greedy。
+- **目标函数**：论文主实验是全词表 JSD；这里和原仓库一样用采样 token 的 reverse KL（见上文）。
+- **超参数**：采样参数、LoRA rank 64、lr 5e-6 与原仓库一致；原仓库 batch 32，这里默认 16（T4 显存），可用 `--prompts-per-step 32` 还原。
+- **规模与评测**：原仓库 Qwen3.5-4B、100 步、AIME25 Pass@12；这里 0.6B / 1.7B、几十步、MATH-500 greedy。
 - 只保留参考解长度 < 6000 字符的样本，避免 teacher prompt 过长。
+- 学习率 5e-6 在几十步内变化可能很小；只想快速看到曲线动起来，可以临时用 `--lr 2e-5`，但要在 wandb 里注明。

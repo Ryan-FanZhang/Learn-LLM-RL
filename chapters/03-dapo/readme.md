@@ -14,7 +14,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | **Clip-Higher** | 上界太紧，低概率 token 很难被推高，熵快速塌缩、探索不足 | `clip-high` | 1.2 → 1.28 |
 | 2 | **Dynamic Sampling** | 全对 / 全错组 advantage 为 0，有效 batch 越训越小 | `dynamic-sampling` | 关 → 开 |
-| 3 | **Token-Level Loss** | `sample` 平均让长回答的 token 权重被稀释，长而错的回答惩罚不足 | `reduction` | sample → token |
+| 3 | **Token-Level Loss** | `sample` 平均让长回答的 token 权重被稀释：好的长推理学得慢，坏的长回答罚得轻 | `reduction` | sample → token |
 | 4 | **Overlong Reward Shaping** | 被截断的回答一律判错，噪声大 | `soft-overlong` | 关 → 开 |
 
 另外 DAPO 去掉了 KL 惩罚、reward 用 ±1、advantage 除以组内标准差（`reward-style signed`、`adv-norm std`）。
@@ -36,6 +36,10 @@ $$J=\min\big(\rho_t A_t,\ \operatorname{clip}(\rho_t,1-\varepsilon_{low},1+\vare
 $$\mathcal L_{\text{token}} = -\frac{1}{\sum_i |o_i|}\sum_i\sum_t J_{i,t}\qquad\text{vs}\qquad \mathcal L_{\text{sample}} = -\frac{1}{G}\sum_i \frac{1}{|o_i|}\sum_t J_{i,t}$$
 
 （`arl/losses.py::reduce`）
+
+`sample` 下，一条 100 token 的回答和一条 4000 token 的回答在最外层权重相同，长回答里每个 token 分到的梯度小了 40 倍。改成 `token` 后每个 token 等权，长推理自然贡献更多梯度，这对 long CoT 有利；同时，长而错的回答（重复、胡言乱语）也终于被足额惩罚。
+
+代价是：长回答在优化里的权重变大了，如果不管长度，模型可能被推向越写越长。所以 token-mean 要和下面的 Overlong 惩罚一起看，在 wandb 里盯 `rollout/avg_gen_len`。
 
 ### 4. Soft Overlong Punishment
 

@@ -240,35 +240,38 @@ CHAPTERS["6"] = [
     header("6", "Medical OPD", "Stage 1 医疗 SFT teacher → Stage 2 Medical OPD → Stage 3 用 SAR 或 IDT 找回通用能力。两个评测集同时看：`eval/ceval_med/accuracy` 与 `eval/ceval_general/accuracy`。"),
     "SETUP",
     code('''
-#@title Stage 1：医疗 SFT teacher
+#@title Stage 1：医疗 SFT teacher（原仓库：LoRA rank 32、lr 1e-4）
 MED_TEACHER = "Qwen/Qwen3-1.7B"  #@param ["Qwen/Qwen3-1.7B", "Qwen/Qwen3-4B"]
 SFT_SAMPLES = 2000  #@param {type:"integer"}
 EVAL = "ceval_med,ceval_general"
-sft_dir = arl.sft(arl.make_config("sft", **{**BASE, "model_name": MED_TEACHER}, train_limit=SFT_SAMPLES,
-                                  eval_data=EVAL, eval_size=150, wandb_group="medical-opd", run_name="med-sft-teacher"))
+sft_dir = arl.sft(arl.make_config("sft", **{**BASE, "model_name": MED_TEACHER, "micro_batch_size": 2},
+                                  train_limit=SFT_SAMPLES, eval_data=EVAL, eval_size=150,
+                                  wandb_group="medical-opd", run_name="med-sft-teacher"))
 '''),
     code('''
-#@title Stage 2：Medical OPD（fresh 0.6B student ← 医疗 teacher）
+#@title Stage 2：Medical OPD（fresh 0.6B student ← 医疗 teacher；PPO loss、rank 16、lr 4e-5）
 STEPS = 30  #@param {type:"integer"}
-student = dict(**{**BASE, "model_name": "Qwen/Qwen3-0.6B"}, eval_data=EVAL, eval_size=150, max_new_tokens=512,
-               wandb_group="medical-opd")
-med_opd_dir = arl.train(arl.make_config("opd", **student, teacher_name=MED_TEACHER, teacher_adapter=sft_dir,
-                                        train_data="medical", steps=STEPS, run_name="med-opd"))
+# medical_opd preset = opd + PPO loss + LoRA rank 16；各阶段学习率见 arl.MEDICAL_LR
+student = {**BASE, "model_name": "Qwen/Qwen3-0.6B", "max_new_tokens": 512,
+           "eval_data": EVAL, "eval_size": 150, "wandb_group": "medical-opd"}
+med_opd_dir = arl.train(arl.make_config("medical_opd", **student, teacher_name=MED_TEACHER, teacher_adapter=sft_dir,
+                                        lr=arl.MEDICAL_LR["stage2"], steps=STEPS, run_name="med-opd"))
 '''),
     code('''
-#@title Stage 3a：SAR —— 从 Stage 2 接着训，teacher 换成 self_base（原始基座），prompt 换成通用题
+#@title Stage 3a：SAR —— 从 Stage 2 接着训，teacher 换成 self_base（原始基座），prompt 换成通用题，lr 降到 5e-6
 SAR_STEPS = 20  #@param {type:"integer"}
-sar_dir = arl.train(arl.make_config("opd", **student, init_adapter=med_opd_dir, teacher_name="self_base",
-                                    train_data="ceval_general_prompts", steps=SAR_STEPS, run_name="med-sar"))
+sar_dir = arl.train(arl.make_config("medical_opd", **student, init_adapter=med_opd_dir, teacher_name="self_base",
+                                    train_data="ceval_general_prompts", lr=arl.MEDICAL_LR["sar"],
+                                    steps=SAR_STEPS, run_name="med-sar"))
 '''),
     code('''
-#@title Stage 3b：IDT —— 从头训，奇数步医疗 teacher，偶数步 self_base
+#@title Stage 3b：IDT —— 从头训，奇数步医疗 teacher，偶数步 self_base，lr 1e-5
 RUN_IDT = True  #@param {type:"boolean"}
 IDT_STEPS = 40  #@param {type:"integer"}
 if RUN_IDT:
-    idt_dir = arl.train(arl.make_config("opd", **student, teacher_name=MED_TEACHER, teacher_adapter=sft_dir,
-                                        train_data="medical", alt_teacher_name="self_base",
-                                        alt_train_data="ceval_general_prompts", steps=IDT_STEPS, run_name="med-idt"))
+    idt_dir = arl.train(arl.make_config("medical_opd", **student, teacher_name=MED_TEACHER, teacher_adapter=sft_dir,
+                                        alt_teacher_name="self_base", alt_train_data="ceval_general_prompts",
+                                        lr=arl.MEDICAL_LR["idt"], steps=IDT_STEPS, run_name="med-idt"))
 '''),
     md("""
 在 wandb 里新建一个 **Scatter Plot** 面板：x = `eval/ceval_med/accuracy`，y = `eval/ceval_general/accuracy`，按 run 着色。每个 run 的终点就是它在"医疗—通用"平面上的位置。

@@ -58,9 +58,10 @@ def test_medical_pipeline(tmp_path):
 
     teacher = sft(make_config("sft", **SMALL, sft_max_length=96, sft_batch_size=2, output_dir=str(tmp_path),
                               run_name="sft"), train_rows=MED, eval_sets={"c": CHOICE})
-    student = train(make_config("opd", **SMALL, teacher_name=MODEL, teacher_adapter=teacher,
+    # medical_opd preset：PPO loss + 逐 token reverse-KL advantage + LoRA rank 16
+    student = train(make_config("medical_opd", **SMALL, teacher_name=MODEL, teacher_adapter=teacher,
                                 output_dir=str(tmp_path), run_name="stage2"), train_rows=MED, eval_sets={"c": CHOICE})
     # Stage 3 / IDT：从 stage2 的 LoRA 接着训，偶数步换 self_base teacher + 通用 prompt
-    train(make_config("opd", **SMALL, init_adapter=student, teacher_name=MODEL, teacher_adapter=teacher,
+    train(make_config("medical_opd", **SMALL, init_adapter=student, teacher_name=MODEL, teacher_adapter=teacher,
                       alt_teacher_name="self_base", output_dir=str(tmp_path), run_name="idt"),
           train_rows=MED, eval_sets={}, alt_rows=CHOICE)

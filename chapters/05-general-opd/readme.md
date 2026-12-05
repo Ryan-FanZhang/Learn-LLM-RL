@@ -68,4 +68,6 @@ python chapters/05-general-opd/train.py --model-name Qwen/Qwen3-0.6B --teacher-n
 
 ## 和原仓库的差别
 
-原 agentic-rl-lab 用 Qwen3.5-4B student 和 27B teacher；这里 0.6B ← 1.7B/4B。teacher 与 student 差距小，提升幅度也会小。
+- **一致的**：importance sampling loss、LoRA rank 32、lr 4e-5、`kl_coef=1.0`、DeepMath 题面作 prompt。
+- **不同的**：原 agentic-rl-lab 用 Qwen3.5-4B student 和 27B teacher；这里 0.6B ← 1.7B/4B。teacher 与 student 差距小，提升幅度也会小。
+- 原仓库 OPD 也是"只看采样 token"的 reverse KL 估计；GKD / MiniLLM 论文里还有全词表散度的做法，第 7 章有对比说明。

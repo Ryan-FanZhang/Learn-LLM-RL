@@ -98,19 +98,28 @@ PRESETS: dict[str, dict[str, Any]] = {
                  reward_style="signed", dynamic_sampling=True, soft_overlong=True),
     # GSPO：序列级 ratio 与极窄 clip 区间（论文默认值）
     "gspo": dict(loss="gspo", adv_norm="std", reward_style="signed", reduction="sample"),
-    # OPD：student 采样，外部 teacher 逐 token 打分
+    # OPD：student 采样，外部 teacher 逐 token 打分（与原仓库 general-opd 一致：importance_sampling、lr 4e-5）
     "opd": dict(loss="importance_sampling", reduction="token", train_data="deepmath",
-                eval_data="math500", teacher_name="Qwen/Qwen3-1.7B", group_size=4),
-    # OPSD：teacher = step-0 的自己 + 参考解
+                eval_data="math500", teacher_name="Qwen/Qwen3-1.7B", group_size=4, lr=4e-5),
+    # OPSD：teacher = step-0 的自己 + 参考解（与原仓库 opsd 一致：LoRA rank 64、lr 5e-6）
     "opsd": dict(loss="importance_sampling", reduction="token", train_data="opsd", eval_data="math500",
                  teacher_name="self_base", privileged_teacher=True, group_size=1, prompts_per_step=16,
-                 temperature=1.1, top_p=0.95, top_k=20, lr=1e-5),
+                 temperature=1.1, top_p=0.95, top_k=20, lr=5e-6, lora_rank=64, lora_alpha=128),
+    # Medical OPD 的 SFT teacher（与原仓库 02-medical-sft 一致：rank 32、lr 1e-4）
     "sft": dict(train_data="medical", eval_data="ceval_med", lr=1e-4, micro_batch_size=2, eval_every=50),
+    # Medical OPD 的 student（与原仓库 03/05 脚本一致：PPO loss、LoRA rank 16）。
+    # 学习率按阶段不同：Stage 2 = 4e-5（这里的默认），SAR Stage 3 = 5e-6，IDT = 1e-5，运行时用 --lr 覆盖。
+    "medical_opd": dict(algo="opd", loss="ppo", reduction="token", train_data="medical",
+                        eval_data="ceval_med,ceval_general", teacher_name="Qwen/Qwen3-1.7B",
+                        group_size=4, lr=4e-5, lora_rank=16, lora_alpha=32, max_new_tokens=512),
 }
+
+# 各阶段学习率，notebook 与 readme 共用
+MEDICAL_LR = {"stage2": 4e-5, "sar": 5e-6, "idt": 1e-5}
 
 
 def make_config(algo: str, **overrides: Any) -> Config:
-    """先套算法 preset，再覆盖用户参数。"""
+    """先套 preset，再覆盖用户参数。preset 可以自带 algo（如 medical_opd 实际是 opd）。"""
     return replace(Config(algo=algo), **{**PRESETS.get(algo, {}), **overrides})
 
 
