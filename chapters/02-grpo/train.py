@@ -1,6 +1,7 @@
 """第 2 章 GRPO：GSM8K 上比较 importance_sampling / ppo / cispo 三种 loss。
+Chapter 2 GRPO: compare the importance_sampling / ppo / cispo losses on GSM8K.
 
-用法：python chapters/02-grpo/train.py --help
+用法 / Usage: python chapters/02-grpo/train.py --help
 """
 
 import pathlib

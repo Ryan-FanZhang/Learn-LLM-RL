@@ -1,5 +1,7 @@
 # 第 0 章 · 环境配置与基础概念
 
+**中文** | [English](readme_en.md)
+
 > 目标：在 Colab 上装好环境、登录 wandb，用基座模型跑一次评测，确认整条链路是通的；顺便把后面每一章都会用到的几个词讲清楚。
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/00-getting-started/colab.ipynb)

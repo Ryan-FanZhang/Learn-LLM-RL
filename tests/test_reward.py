@@ -14,6 +14,7 @@ def test_answers_equal():
 
 
 def test_is_correct_kinds():
+    # 中文字符串是故意的：选择题来自中文 C-Eval / Chinese strings are intentional: choice questions come from C-Eval
     assert is_correct(r"so \boxed{7}", dict(kind="gsm8k", answer="7"))
     assert is_correct(r"答案 \boxed{B}", dict(kind="choice", answer="B"))
     assert not is_correct("答案是 C", dict(kind="choice", answer="B"))
@@ -30,4 +31,4 @@ def test_cli_parses_every_field():
     args = build_parser("grpo").parse_args(["--loss", "cispo", "--steps", "3", "--no-dynamic-sampling",
                                             "--teacher-name", "self_base"])
     assert (args.loss, args.steps, args.dynamic_sampling, args.teacher_name) == ("cispo", 3, False, "self_base")
-    assert args.lr is None   # 没传的参数保持 None，交给 preset
+    assert args.lr is None   # 没传的参数保持 None，交给 preset / unset flags stay None and defer to the preset

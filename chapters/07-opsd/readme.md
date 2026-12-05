@@ -1,5 +1,7 @@
 # 第 7 章 · OPSD：没有外部 teacher 的自蒸馏
 
+**中文** | [English](readme_en.md)
+
 > 目标：让"看过参考解的自己"当 teacher，蒸馏"没看过参考解的自己"。不需要更大的模型，也不需要额外显存。
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/07-opsd/colab.ipynb)
@@ -37,6 +39,7 @@ teacher 固定在 step 0（而不是跟着 student 一起变）是为了防止"�
 | 代价 | 每个位置都要两份完整 logits | 只要两个标量，和 RL 训练循环完全一样 |
 
 第二种的好处是可以无缝接进 RL 训练框架（原仓库用的远程 API 只返回采样 token 的 logprob，所以只能这么做）；代价是每个位置只用了一个 token 的信息，信号方差更大。因此**本章的结果不能直接当作论文方法的复现**，它复现的是"特权 teacher + on-policy 逐 token 信号"这个核心机制。
+
 ## 一个实现上的便利
 
 用 LoRA 训练时，LoRA 的 B 矩阵初始化为 0，所以 **step-0 的策略 = 关掉 LoRA 的基座**。teacher 不需要另存一份模型：

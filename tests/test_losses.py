@@ -22,22 +22,24 @@ def test_group_advantages():
 
 def test_ratio_one_gives_policy_gradient():
     # ratio = 1 时，所有 token 级 loss 的梯度都等于 A（REINFORCE）
+    # at ratio = 1 every token-level loss has gradient A (REINFORCE)
     for fn in (losses.importance_sampling_objective, losses.ppo_objective, losses.cispo_objective):
         assert abs(_grad(fn, 1.0, 1.0) - 1.0) < 1e-5
         assert abs(_grad(fn, 1.0, -1.0) + 1.0) < 1e-5
 
 
 def test_ppo_clip_zeroes_gradient_outside_trust_region():
-    assert _grad(losses.ppo_objective, 1.5, 1.0) == 0.0      # A>0 且 ratio 已经超过 1.2
-    assert _grad(losses.ppo_objective, 0.5, -1.0) == 0.0     # A<0 且 ratio 已经低于 0.8
-    assert _grad(losses.ppo_objective, 0.5, 1.0) != 0.0      # 方向相反时不 clip
+    assert _grad(losses.ppo_objective, 1.5, 1.0) == 0.0      # A>0 且 ratio 已超过 1.2 / A>0, ratio above 1.2
+    assert _grad(losses.ppo_objective, 0.5, -1.0) == 0.0     # A<0 且 ratio 已低于 0.8 / A<0, ratio below 0.8
+    assert _grad(losses.ppo_objective, 0.5, 1.0) != 0.0      # 方向相反时不 clip / no clip in the opposite direction
     # DAPO clip-higher：1.25 在 (1.2, 1.28) 之间，PPO 已 clip，DAPO 仍有梯度
+    # DAPO clip-higher: 1.25 lies in (1.2, 1.28), PPO already clips, DAPO still has a gradient
     assert _grad(lambda n, o, a: losses.ppo_objective(n, o, a, 0.8, 1.28), 1.25, 1.0) > 0
 
 
 def test_cispo_keeps_gradient_when_clipped():
     g = _grad(lambda n, o, a: losses.cispo_objective(n, o, a, 0.0, 1.2), 1.5, 1.0)
-    assert abs(g - 1.2) < 1e-5     # 权重被 clip 到 1.2，但梯度没有消失
+    assert abs(g - 1.2) < 1e-5     # 权重被 clip 到 1.2，但梯度没有消失 / weight clipped to 1.2, gradient survives
 
 
 def test_gspo_sequence_ratio_is_geometric_mean():
@@ -56,7 +58,7 @@ def test_reduce_token_vs_sample():
 
 def test_reverse_kl_advantage_sign():
     adv = losses.reverse_kl_advantages(torch.tensor([-1.0, -3.0]), torch.tensor([-2.0, -1.0]))
-    assert adv[0] < 0 < adv[1]   # student 比 teacher 更偏爱的 token 被压低
+    assert adv[0] < 0 < adv[1]   # student 比 teacher 更偏爱的 token 被压低 / tokens the student prefers more are pushed down
 
 
 def test_presets():

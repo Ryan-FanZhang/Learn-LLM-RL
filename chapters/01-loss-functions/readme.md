@@ -1,5 +1,7 @@
 # 第 1 章 · Loss Function：importance sampling、PPO、CISPO、Clip-Higher、GSPO
 
+**中文** | [English](readme_en.md)
+
 > 目标：不用 GPU，把后面所有章节用到的 policy loss 画出来，看清楚它们在"ratio 偏离 1"时各自怎么处理梯度。
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/01-loss-functions/colab.ipynb)

@@ -1,9 +1,13 @@
 """第 1 章：不用 GPU，直接画出各个 loss 的 objective 和梯度随 ratio 的变化。
 
-    python chapters/01-loss-functions/loss_playground.py   # 生成 images/*.png
+    python chapters/01-loss-functions/loss_playground.py   # 生成 / writes images/*.png
 
 调用的就是训练时用的 arl/losses.py，所以图上看到的就是实际训练里的行为。
 对一个 token：ratio = π_θ/π_old = exp(new_lp - old_lp)，我们扫描 new_lp，用 autograd 求 ∂J/∂new_lp。
+
+Chapter 1: no GPU needed — plot the objective and gradient of each loss as the ratio changes.
+It calls the same arl/losses.py used in training, so the plots show the actual training behaviour.
+For one token: ratio = π_θ/π_old = exp(new_lp - old_lp); we sweep new_lp and use autograd for ∂J/∂new_lp.
 """
 
 import pathlib
@@ -46,6 +50,7 @@ for col, adv in enumerate([1.0, -1.0]):
     for name, fn in LOSSES.items():
         obj, grad = curves(fn, adv)
         # CISPO 的 objective 只是一个"让梯度等于 sg(clip(ρ))·A"的代理函数，数值本身没有意义，只画梯度
+        # CISPO's objective is only a surrogate whose gradient equals sg(clip(ρ))·A; its value means nothing, so plot the gradient only
         if not name.startswith("CISPO"):
             axes[0, col].plot(ratios, obj, label=name)
         axes[1, col].plot(ratios, grad, label=name, ls="--" if name.startswith("CISPO") else "-")
@@ -62,9 +67,10 @@ fig.savefig(OUT / "token_losses.png", dpi=140)
 print("saved", OUT / "token_losses.png")
 
 # GSPO：序列级 ratio 是 token 比率的几何平均，长度越长，单个 token 的变化对它影响越小
+# GSPO: the sequence ratio is a geometric mean of token ratios; the longer the answer, the less one token matters
 fig, ax = plt.subplots(figsize=(6.5, 4))
 for length in [1, 16, 256]:
-    shifts = torch.linspace(-0.6, 0.6, 400)            # 只改变第一个 token 的 log-ratio
+    shifts = torch.linspace(-0.6, 0.6, 400)            # 只改变第一个 token 的 log-ratio / change only the first token's log-ratio
     seq_ratio = torch.exp(shifts / length)
     ax.plot(shifts.exp(), seq_ratio, label=f"|o| = {length}")
 ax.axhspan(1 - 3e-4, 1 + 4e-4, color="tab:red", alpha=0.25, label="GSPO clip range")

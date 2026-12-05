@@ -1,4 +1,7 @@
-"""训练循环：rollout → 多次 minibatch 更新 → 评测 → wandb。"""
+"""训练循环：rollout → 多次 minibatch 更新 → 评测 → wandb。
+
+Training loop: rollout → several minibatch updates → evaluation → wandb.
+"""
 
 from __future__ import annotations
 
@@ -18,7 +21,7 @@ from .reward import extract_last_boxed, is_correct
 from .rollout import distill_rollout, rl_rollout
 
 # ---------------------------------------------------------------------------
-# 一次参数更新
+# 一次参数更新 / one policy update
 # ---------------------------------------------------------------------------
 
 
@@ -27,6 +30,10 @@ def update_policy(model, optimizer, samples: list[dict[str, Any]], cfg, norm_seq
 
     第 1 个 minibatch 时 π_θ = π_old，ratio ≡ 1；从第 2 个开始策略已经被更新过，ratio 偏离 1，clip 才起作用。
     原仓库每个 step 只做一次更新（等价于 num_minibatches=1）。
+
+    Split one rollout batch into num_minibatches optimizer steps. In the first minibatch π_θ = π_old and
+    ratio ≡ 1; from the second one on the policy has already moved, the ratio drifts from 1 and clipping
+    starts to matter. The original repo does one update per step (equivalent to num_minibatches=1).
     """
     model.train()
     stats: dict[str, list[torch.Tensor]] = {}
@@ -64,13 +71,16 @@ def update_policy(model, optimizer, samples: list[dict[str, Any]], cfg, norm_seq
 
 
 # ---------------------------------------------------------------------------
-# 评测
+# 评测 / evaluation
 # ---------------------------------------------------------------------------
 
 
 @torch.no_grad()
 def evaluate(model, tok, rows: list[dict[str, Any]], cfg, prefix: str = "eval") -> dict[str, float]:
-    """greedy 解码，统计正确率 / \\boxed 格式率 / 平均长度。"""
+    """greedy 解码，统计正确率 / \\boxed 格式率 / 平均长度。
+
+    Greedy decoding; report accuracy / \\boxed format rate / mean length.
+    """
     if not rows:
         return {}
     outs = generate(model, tok, [prompt_ids(tok, r, cfg.enable_thinking) for r in rows], cfg, greedy=True)
@@ -111,7 +121,10 @@ def init_wandb(cfg):
 
 
 def _resolve_teacher(name: str | None, adapter: str | None, cfg):
-    """返回 (teacher 模型或 None)；None 代表 self_base。"""
+    """返回 (teacher 模型或 None)；None 代表 self_base。
+
+    Return the teacher model, or None meaning self_base.
+    """
     if name in (None, "self_base"):
         return None
     return load_frozen(name, cfg.dtype, adapter)
@@ -123,12 +136,15 @@ def _free_cuda():
 
 
 # ---------------------------------------------------------------------------
-# 主入口：RL 与蒸馏
+# 主入口：RL 与蒸馏 / main entry: RL and distillation
 # ---------------------------------------------------------------------------
 
 
 def train(cfg, train_rows=None, eval_sets=None, alt_rows=None) -> str:
-    """跑完一次实验，返回保存的 LoRA 目录。"""
+    """跑完一次实验，返回保存的 LoRA 目录。
+
+    Run one experiment and return the saved LoRA directory.
+    """
     import wandb
 
     random.seed(cfg.seed)
@@ -174,12 +190,13 @@ def train(cfg, train_rows=None, eval_sets=None, alt_rows=None) -> str:
         else:
             samples, metrics = rl_rollout(model, tok, it, cfg)
             if cfg.algo == "gspo":  # 退化组的零目标仍计入分母（与原仓库 gspo/loss.py 一致）
+                # degenerate groups still count in the denominator (as in the original gspo/loss.py)
                 norm = metrics["rollout/sampled_groups"] * cfg.group_size
         t_rollout = time.time() - t0
         if samples:
             metrics.update(update_policy(model, optimizer, samples, cfg, norm_seqs=norm))
         else:
-            print(f"step {step}: 所有 group 都退化（全对或全错），跳过更新")
+            print(f"step {step}: 所有 group 都退化（全对或全错），跳过更新 / all groups degenerate (all right or all wrong), skipping update")
         if torch.cuda.is_available():
             metrics["sys/max_mem_gb"] = torch.cuda.max_memory_allocated() / 1e9
             torch.cuda.reset_peak_memory_stats()
@@ -210,12 +227,15 @@ def train(cfg, train_rows=None, eval_sets=None, alt_rows=None) -> str:
 
 
 # ---------------------------------------------------------------------------
-# SFT（Medical OPD 的 teacher）
+# SFT（Medical OPD 的 teacher）/ SFT (the Medical OPD teacher)
 # ---------------------------------------------------------------------------
 
 
 def sft(cfg, train_rows=None, eval_sets=None) -> str:
-    """LoRA SFT：只对 assistant 部分算 token 平均 cross-entropy。"""
+    """LoRA SFT：只对 assistant 部分算 token 平均 cross-entropy。
+
+    LoRA SFT: token-averaged cross-entropy on the assistant part only.
+    """
     import wandb
 
     random.seed(cfg.seed)

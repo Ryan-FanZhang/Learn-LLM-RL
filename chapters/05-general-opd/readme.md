@@ -1,5 +1,7 @@
 # 第 5 章 · General OPD：在线蒸馏的最小闭环
 
+**中文** | [English](readme_en.md)
+
 > 目标：student 自己采样，更大的 teacher 对 student 的每个 token 打 logprob，用 reverse KL 当逐 token advantage。跑通后对比"RL 的稀疏 reward"和"蒸馏的稠密信号"。
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/05-general-opd/colab.ipynb)

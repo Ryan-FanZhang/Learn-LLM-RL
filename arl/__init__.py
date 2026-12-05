@@ -1,4 +1,5 @@
 """arl：agentic-rl-colab 的共享训练库。
+arl: the training library shared by every chapter of agentic-rl-colab.
 
     from arl import make_config, train, sft, gpu_defaults
     cfg = make_config("grpo", **gpu_defaults(), loss="ppo", steps=30)

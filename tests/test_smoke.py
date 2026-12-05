@@ -1,6 +1,9 @@
 """端到端冒烟测试：真实下载 Qwen3-0.6B，在 CPU 上把每个算法跑 1~2 步。
 
 默认跳过（要下载 ~1.5GB 模型、跑几分钟）。运行：ARL_SLOW=1 pytest tests/test_smoke.py -s
+
+End-to-end smoke tests: download the real Qwen3-0.6B and run every algorithm for 1-2 steps on CPU.
+Skipped by default (~1.5GB download, a few minutes). Run: ARL_SLOW=1 pytest tests/test_smoke.py -s
 """
 
 import os
@@ -15,6 +18,7 @@ SMALL = dict(model_name=MODEL, steps=2, prompts_per_step=2, group_size=2, max_ne
              micro_batch_size=2, eval_every=2, log_samples_every=1, lora_rank=8, lora_alpha=16, wandb_mode="offline")
 GSM = [dict(kind="gsm8k", question="Tom has 3 apples and buys 4 more. How many apples?", answer="7")] * 4
 MATH = [dict(kind="math", question="What is 2+3?", answer="5", solution="2+3=5, so \\boxed{5}")] * 4
+# 医疗样例是中文的，与真实数据一致 / the medical sample is Chinese, like the real data
 MED = [dict(kind="medical", question="感冒发烧应该注意什么？", answer=None, solution="多休息，多喝水。", cot="")] * 4
 CHOICE = [dict(kind="choice", question="1+1=?\nA. 1\nB. 2\nC. 3\nD. 4", answer="B")] * 2
 
@@ -59,9 +63,11 @@ def test_medical_pipeline(tmp_path):
     teacher = sft(make_config("sft", **SMALL, sft_max_length=96, sft_batch_size=2, output_dir=str(tmp_path),
                               run_name="sft"), train_rows=MED, eval_sets={"c": CHOICE})
     # medical_opd preset：PPO loss + 逐 token reverse-KL advantage + LoRA rank 16
+    # medical_opd preset: PPO loss + per-token reverse-KL advantage + LoRA rank 16
     student = train(make_config("medical_opd", **SMALL, teacher_name=MODEL, teacher_adapter=teacher,
                                 output_dir=str(tmp_path), run_name="stage2"), train_rows=MED, eval_sets={"c": CHOICE})
     # Stage 3 / IDT：从 stage2 的 LoRA 接着训，偶数步换 self_base teacher + 通用 prompt
+    # Stage 3 / IDT: continue from the stage-2 LoRA; even steps use the self_base teacher + general prompts
     train(make_config("medical_opd", **SMALL, init_adapter=student, teacher_name=MODEL, teacher_adapter=teacher,
                       alt_teacher_name="self_base", output_dir=str(tmp_path), run_name="idt"),
           train_rows=MED, eval_sets={}, alt_rows=CHOICE)

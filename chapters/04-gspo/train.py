@@ -1,6 +1,7 @@
 """第 4 章 GSPO：序列级重要性比率与裁剪。
+Chapter 4 GSPO: sequence-level importance ratio and clipping.
 
-用法：python chapters/04-gspo/train.py --help
+用法 / Usage: python chapters/04-gspo/train.py --help
 """
 
 import pathlib

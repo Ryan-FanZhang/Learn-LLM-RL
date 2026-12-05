@@ -1,6 +1,7 @@
 """第 7 章 OPSD：teacher = step-0 的自己 + 参考解。
+Chapter 7 OPSD: teacher = the step-0 self + the reference solution.
 
-用法：python chapters/07-opsd/train.py --help
+用法 / Usage: python chapters/07-opsd/train.py --help
 """
 
 import pathlib

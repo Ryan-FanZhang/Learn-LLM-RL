@@ -2,6 +2,10 @@
 
 RL（GRPO / DAPO / GSPO）：采样 G 个回答 → 可验证 reward → 组内 advantage（可选 dynamic sampling）
 蒸馏（OPD / OPSD）     ：student 采样 → teacher 对同一条轨迹逐 token 打 logprob → reverse-KL advantage
+
+Rollout: turn prompts into training samples with advantages.
+RL (GRPO / DAPO / GSPO): sample G answers → verifiable reward → group advantage (optional dynamic sampling)
+Distillation (OPD / OPSD): student samples → teacher scores the same trajectory token by token → reverse-KL advantage
 """
 
 from __future__ import annotations
@@ -25,6 +29,7 @@ def rl_rollout(model, tok, it, cfg) -> tuple[list[dict[str, Any]], dict[str, flo
 
     while sampled_groups < budget and len(kept) < want:
         # dynamic sampling：只补采"还差的组数"，直到凑够 want 个非退化组或用完 budget
+        # dynamic sampling: resample only the missing groups until `want` non-degenerate groups or the budget is used up
         n = min(want - len(kept) if cfg.dynamic_sampling else want, budget - sampled_groups)
         rows = [next(it) for _ in range(n)]
         sampled_groups += n
@@ -46,7 +51,7 @@ def rl_rollout(model, tok, it, cfg) -> tuple[list[dict[str, Any]], dict[str, flo
                 truncs.append(o["truncated"])
             rewards_all += rewards
             advs = group_advantages(rewards, cfg.adv_norm)
-            if all(a == 0 for a in advs):   # degenerate group：没有训练信号
+            if all(a == 0 for a in advs):   # degenerate group：没有训练信号 / no training signal
                 continue
             for o, a in zip(group, advs):
                 o["advantage"] = a
@@ -76,7 +81,10 @@ def rl_rollout(model, tok, it, cfg) -> tuple[list[dict[str, Any]], dict[str, flo
 
 
 def distill_rollout(model, teacher, tok, it, cfg, privileged: bool = False) -> tuple[list[dict[str, Any]], dict[str, float]]:
-    """teacher=None 表示 "self_base"：关掉 LoRA 的 student 自己（LoRA 初始化时 B=0，所以就是 step-0 策略）。"""
+    """teacher=None 表示 "self_base"：关掉 LoRA 的 student 自己（LoRA 初始化时 B=0，所以就是 step-0 策略）。
+
+    teacher=None means "self_base": the student with LoRA disabled (LoRA starts with B=0, so this is the step-0 policy).
+    """
     rows = [next(it) for _ in range(cfg.prompts_per_step)]
     s_prompts = [prompt_ids(tok, r, cfg.enable_thinking) for r in rows]
     outs = generate(model, tok, [p for p in s_prompts for _ in range(cfg.group_size)], cfg)

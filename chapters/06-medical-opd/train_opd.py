@@ -1,6 +1,7 @@
 """第 6 章 Medical OPD · Stage 2/3 与 IDT：用医疗 teacher（或 self_base）蒸馏 student。
+Chapter 6 Medical OPD · stage 2/3 and IDT: distill the student from the medical teacher (or self_base).
 
-用法：python chapters/06-medical-opd/train_opd.py --help
+用法 / Usage: python chapters/06-medical-opd/train_opd.py --help
 """
 
 import pathlib

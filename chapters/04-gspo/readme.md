@@ -1,5 +1,7 @@
 # 第 4 章 · GSPO：把重要性比率从 token 级提升到序列级
 
+**中文** | [English](readme_en.md)
+
 > 目标：理解为什么 reward 在序列级、ratio 却在 token 级会带来高方差；实现序列级 ratio 与 clip，并和 GRPO / DAPO 在同一设置下对比。
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/04-gspo/colab.ipynb)

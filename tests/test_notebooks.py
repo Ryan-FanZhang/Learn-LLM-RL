@@ -2,6 +2,10 @@
 
 目的：在本地就发现 notebook 里的参数错误（例如同一个关键字传了两次、preset 名写错），
 不用等到 Colab 上跑到那一格才报错。所有可选格（boolean 表单）都会被打开。
+
+Execute every colab.ipynb code cell with training / model loading stubbed out, to catch argument errors
+(a keyword passed twice, a misspelled preset) locally instead of on Colab. All optional cells (boolean
+form fields) are switched on.
 """
 
 import json
@@ -16,6 +20,7 @@ import arl
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOKS = sorted((ROOT / "chapters").glob("*/colab.ipynb"))
 # 跳过：Colab 专属的格子、真正加载模型的格子、以及依赖已加载模型的格子
+# Skip: Colab-only cells, cells that really load models, and cells that depend on a loaded model
 SKIP_MARKERS = ("google.colab", "arl.modeling", "generate(model", "!python", "!pip")
 
 

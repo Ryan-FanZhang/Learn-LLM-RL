@@ -1,5 +1,7 @@
 # 第 6 章 · Medical OPD：增强领域能力，同时保住通用能力
 
+**中文** | [English](readme_en.md)
+
 > 目标：先 SFT 出一个医疗 teacher，再用 OPD 把医疗能力蒸馏给一个新的 student；然后用两种方式把通用能力"拉回来"：分阶段锚定（SAR）和交替双教师（IDT）。
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/06-medical-opd/colab.ipynb)

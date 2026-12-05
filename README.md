@@ -1,5 +1,7 @@
 # Learn-LLM-RL
 
+**中文** | [English](README_EN.md)
+
 > 在一张 Colab GPU 上，从论文公式到可运行代码，逐章复现 LLM 强化学习与在线蒸馏的核心算法：GRPO → DAPO / GSPO → OPD → Medical OPD → OPSD。所有指标记录到 Weights & Biases。
 
 本仓库的章节安排参考了 [datawhalechina/agentic-rl-lab](https://github.com/datawhalechina/agentic-rl-lab)。区别在于：原仓库把训练与采样交给 PyTRIO 远程训练服务；本仓库**不依赖任何付费训练 API**，用 `transformers + peft(LoRA)` 在本地单卡上完成采样、前向和反向，免费 Colab T4 就能把每一章跑通。
@@ -18,6 +20,8 @@
 | 5 | [General OPD](chapters/05-general-opd/readme.md) | [GKD](https://arxiv.org/abs/2306.13649) · [MiniLLM](https://arxiv.org/abs/2306.08543) | 0.6B student ← 1.7B/4B teacher，reverse KL 逐 token 蒸馏 | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/05-general-opd/colab.ipynb) |
 | 6 | [Medical OPD](chapters/06-medical-opd/readme.md) | [HuatuoGPT-o1](https://arxiv.org/abs/2412.18925)（数据） · [C-Eval](https://arxiv.org/abs/2305.08322)（评测） | 医疗 SFT teacher → OPD → SAR / IDT 找回通用能力 | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/06-medical-opd/colab.ipynb) |
 | 7 | [OPSD](chapters/07-opsd/readme.md) | [Self-Distilled Reasoner](https://arxiv.org/abs/2601.18734) | 看过参考解的 step-0 自己当 teacher | [![Open](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/07-opsd/colab.ipynb) |
+
+Colab notebook 是中英双语的。
 
 ## 学习路线
 
@@ -40,10 +44,12 @@ arl/                     所有章节共用的训练库（每个文件都不长�
 ├── data.py              数据集与 prompt
 ├── reward.py            \boxed{} 判分、soft overlong 惩罚
 └── cli.py               把 Config 每个字段自动变成命令行参数
-chapters/NN-*/           每章：readme.md（论文 + 公式 + 代码对照 + 实验建议）、train.py、colab.ipynb
-tests/                   loss / reward 单元测试；ARL_SLOW=1 时跑端到端冒烟测试
+chapters/NN-*/           每章：readme.md / readme_en.md（论文 + 公式 + 代码对照 + 实验建议）、train.py、colab.ipynb
+tests/                   loss / reward / notebook 单元测试；ARL_SLOW=1 时跑端到端冒烟测试
 scripts/build_notebooks.py  生成各章 colab.ipynb，并把仓库地址写进链接
 ```
+
+代码注释与 docstring 均为中英双语。
 
 ## 快速开始
 
@@ -75,11 +81,11 @@ python chapters/02-grpo/train.py --loss ppo --steps 30
 ## 测试
 
 ```bash
-pytest                         # 快速单元测试（loss、reward、CLI），不需要 GPU
+pytest                         # 快速单元测试（loss、reward、CLI、notebook 代码格），不需要 GPU
 ARL_SLOW=1 pytest -s           # 端到端：下载 Qwen3-0.6B，CPU 上每个算法跑 2 步
 ```
 
 ## 致谢
 
-- 章节组织与学习路线参考 [datawhalechina/agentic-rl-lab](https://github.com/datawhalechina/agentic-rl-lab)；各算法的超参数默认值（clip 区间、DAPO / GSPO preset、OPSD 的 teacher 指令）与之对齐。
+- 章节组织与学习路线参考 [datawhalechina/agentic-rl-lab](https://github.com/datawhalechina/agentic-rl-lab)；各算法的超参数默认值（clip 区间、DAPO / GSPO preset、Medical OPD 与 OPSD 的设置、OPSD 的 teacher 指令）与之对齐。
 - 各章引用的论文作者与数据集作者。

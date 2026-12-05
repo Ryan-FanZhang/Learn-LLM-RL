@@ -1,5 +1,7 @@
 # 第 2 章 · GRPO：在 GSM8K 上跑通第一次 RL，并比较三种 loss
 
+**中文** | [English](readme_en.md)
+
 > 目标：用 group-relative advantage 训练 Qwen3-0.6B 做 GSM8K，比较 `importance_sampling / ppo / cispo`，学会在 wandb 上读 RL 曲线。
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/02-grpo/colab.ipynb)

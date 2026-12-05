@@ -1,5 +1,7 @@
 # 第 3 章 · DAPO：四个改动，逐个拆开看
 
+**中文** | [English](readme_en.md)
+
 > 目标：在和 GRPO 完全相同的数据、模型、采样预算下，打开 DAPO 的四个开关，观察每一个在曲线上的作用，以及 Dynamic Sampling 的时间成本。
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ryan-FanZhang/Learn-LLM-RL/blob/main/chapters/03-dapo/colab.ipynb)

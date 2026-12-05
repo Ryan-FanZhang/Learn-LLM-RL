@@ -1,6 +1,7 @@
 """第 6 章 Medical OPD · Stage 1：在 medical-o1-reasoning-SFT(zh) 上 LoRA SFT 出医疗 teacher。
+Chapter 6 Medical OPD · stage 1: LoRA SFT a medical teacher on medical-o1-reasoning-SFT (zh).
 
-用法：python chapters/06-medical-opd/sft.py --help
+用法 / Usage: python chapters/06-medical-opd/sft.py --help
 """
 
 import pathlib
